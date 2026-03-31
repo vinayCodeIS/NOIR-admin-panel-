@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NOIR Admin — Control Centre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Outfit:wght@200;300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+/* ══ RESET ══ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#030303;--bg2:#080808;--bg3:#0f0f0f;--bg4:#141414;--bg5:#1a1a1a;
+  --surface:#1e1e1e;--surface2:#252525;
+  --border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.1);--border3:rgba(255,255,255,0.16);
+  --gold:#c9a96e;--gold2:#e8c97a;--gold3:#f5dfa0;
+  --gold-dim:rgba(201,169,110,0.12);--gold-glow:rgba(201,169,110,0.25);
+  --text:#f0ece4;--text2:#8a8278;--text3:#4a4642;
+  --red:#e05555;--red-dim:rgba(224,85,85,0.12);
+  --green:#5eba7d;--green-dim:rgba(94,186,125,0.12);
+  --blue:#5b8dee;--blue-dim:rgba(91,141,238,0.12);
+  --orange:#f0944d;--orange-dim:rgba(240,148,77,0.12);
+  --purple:#9b72cf;--purple-dim:rgba(155,114,207,0.12);
+  --sidebar-w:260px;--header-h:64px;
+  --r:4px;--r2:8px;--r3:12px;
+  --f-display:'Playfair Display',serif;
+  --f-body:'Outfit',sans-serif;
+  --f-mono:'JetBrains Mono',monospace;
+  --ease:cubic-bezier(0.25,0.46,0.45,0.94);
+  --t:.3s;--ts:.18s;
+}
+html{font-size:15px}
+body{font-family:var(--f-body);background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body.lock{overflow:hidden}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:var(--gold)}
+button,input,select,textarea{font-family:var(--f-body)}
+img{display:block;max-width:100%}
+ 
+/* ══ KEYFRAMES ══ */
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes scaleIn{from{opacity:0;transform:scale(0.94)}to{opacity:1;transform:scale(1)}}
+@keyframes slideRight{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:translateX(0)}}
+@keyframes toastIn{from{opacity:0;transform:translateX(80px)}to{opacity:1;transform:translateX(0)}}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes shimmer{0%{background-position:-400% 0}100%{background-position:400% 0}}
+@keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+@keyframes glowPulse{0%,100%{box-shadow:0 0 14px var(--gold-glow)}50%{box-shadow:0 0 32px var(--gold-glow),0 0 60px rgba(201,169,110,.1)}}
+@keyframes countUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes barRise{from{height:0}to{height:var(--h)}}
+ 
+.afu{animation:fadeUp .5s var(--ease) both}
+.afi{animation:fadeIn .4s var(--ease) both}
+.asc{animation:scaleIn .4s var(--ease) both}
+.d1{animation-delay:.06s}.d2{animation-delay:.12s}.d3{animation-delay:.18s}
+.d4{animation-delay:.24s}.d5{animation-delay:.30s}.d6{animation-delay:.36s}
+.d7{animation-delay:.42s}.d8{animation-delay:.48s}
+ 
+/* ══ LOGIN ══ */
+.login-wrap{min-height:100vh;display:grid;place-items:center;background:var(--bg);position:relative;overflow:hidden}
+.lg-bg-grad{position:absolute;inset:0;background:radial-gradient(ellipse 70% 80% at 20% 50%,rgba(201,169,110,.05) 0%,transparent 55%),radial-gradient(ellipse 50% 60% at 80% 30%,rgba(91,141,238,.04) 0%,transparent 50%)}
+.lg-grid{position:absolute;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:64px 64px;opacity:.6;mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 40%,transparent 80%)}
+.login-card{background:var(--bg2);border:1px solid var(--border2);padding:48px;width:100%;max-width:420px;position:relative;z-index:2;animation:scaleIn .5s var(--ease)}
+.login-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.login-card::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 40% at 50% 0%,rgba(201,169,110,.06),transparent);pointer-events:none}
+.login-logo{font-family:var(--f-display);font-size:28px;font-weight:600;letter-spacing:.1em;color:var(--text);margin-bottom:4px}
+.login-logo span{color:var(--gold)}
+.login-sub{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--text3);margin-bottom:36px}
+.form-group{margin-bottom:16px}
+.form-label{display:block;font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--text2);margin-bottom:7px;font-weight:500}
+.form-input{width:100%;background:var(--bg3);border:1px solid var(--border);padding:11px 14px;font-size:13px;color:var(--text);outline:none;transition:border-color var(--ts),background var(--ts);border-radius:var(--r)}
+.form-input:focus{border-color:var(--gold);background:var(--bg4)}
+.form-input::placeholder{color:var(--text3)}
+.form-input.err{border-color:var(--red)}
+.login-err{font-size:11px;color:var(--red);margin-top:5px;animation:fadeUp .3s}
+.login-hint{font-size:11px;color:var(--text3);margin-top:14px;padding:12px 14px;background:var(--gold-dim);border:1px solid rgba(201,169,110,.2);border-radius:var(--r);font-family:var(--f-mono);line-height:1.8}
+.login-hint strong{color:var(--gold)}
+ 
+/* ══ APP SHELL ══ */
+.app-shell{display:grid;grid-template-columns:var(--sidebar-w) 1fr;grid-template-rows:var(--header-h) 1fr;min-height:100vh;transition:grid-template-columns var(--t) var(--ease)}
+.app-shell.collapsed{grid-template-columns:64px 1fr}
+ 
+/* ══ SIDEBAR ══ */
+.sidebar{
+  grid-row:1/-1;background:var(--bg2);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;overflow:hidden;
+  transition:width var(--t) var(--ease);position:sticky;top:0;height:100vh;z-index:100;
+  flex-shrink:0;
+}
+.sb-header{padding:0 20px;height:var(--header-h);display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border);flex-shrink:0}
+.sb-logo{font-family:var(--f-display);font-size:22px;font-weight:600;letter-spacing:.08em;white-space:nowrap;color:var(--text)}
+.sb-logo span{color:var(--gold)}
+.sb-badge{background:var(--gold-dim);border:1px solid rgba(201,169,110,.3);color:var(--gold);font-size:8px;letter-spacing:.18em;text-transform:uppercase;padding:2px 8px;border-radius:99px;white-space:nowrap;flex-shrink:0}
+.sb-nav{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px 12px}
+.sb-section{font-size:8px;letter-spacing:.26em;text-transform:uppercase;color:var(--text3);padding:14px 8px 6px;white-space:nowrap}
+.nav-item{
+  display:flex;align-items:center;gap:12px;padding:10px 12px;cursor:pointer;
+  border-radius:var(--r);transition:all var(--ts);position:relative;white-space:nowrap;margin-bottom:2px;
+}
+.nav-item::before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:2px;background:var(--gold);transform:scaleY(0);transition:transform var(--ts);border-radius:0 2px 2px 0}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:var(--gold-dim);color:var(--gold)}
+.nav-item.active::before{transform:scaleY(1)}
+.nav-item:not(.active){color:var(--text2)}
+.nav-icon{width:18px;height:18px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.nav-label{font-size:12px;letter-spacing:.03em;flex:1;overflow:hidden}
+.nav-count{background:var(--red);color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:99px;min-width:18px;text-align:center}
+.nav-count.gold{background:var(--gold);color:var(--bg)}
+.sb-footer{padding:16px;border-top:1px solid var(--border);flex-shrink:0}
+.sb-user{display:flex;align-items:center;gap:10px;padding:10px;border-radius:var(--r);cursor:pointer;transition:background var(--ts)}
+.sb-user:hover{background:var(--bg3)}
+.user-av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold2));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--bg);flex-shrink:0;font-family:var(--f-display)}
+.user-name-t{font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-role-t{font-size:10px;color:var(--gold);letter-spacing:.1em;text-transform:uppercase}
+ 
+/* ══ HEADER ══ */
+.header{
+  background:rgba(8,8,8,.96);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px;position:sticky;top:0;z-index:99;
+}
+.hdr-left{display:flex;align-items:center;gap:14px}
+.hdr-title{font-family:var(--f-display);font-size:17px;font-weight:400;color:var(--text)}
+.hdr-right{display:flex;align-items:center;gap:6px}
+.hdr-btn{width:36px;height:36px;display:flex;align-items:center;justify-content:center;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);cursor:pointer;color:var(--text2);transition:all var(--ts);position:relative}
+.hdr-btn:hover{border-color:var(--gold);color:var(--gold)}
+.hdr-badge{position:absolute;top:-3px;right:-3px;width:15px;height:15px;background:var(--red);color:#fff;font-size:8px;font-weight:700;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--bg2)}
+.hdr-search{display:flex;align-items:center;gap:8px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:7px 12px;width:200px;transition:border-color var(--ts)}
+.hdr-search:focus-within{border-color:var(--gold)}
+.hdr-search input{background:none;border:none;outline:none;font-size:12px;color:var(--text);flex:1}
+.hdr-search input::placeholder{color:var(--text3)}
+.menu-btn{width:36px;height:36px;display:flex;align-items:center;justify-content:center;background:transparent;border:1px solid var(--border);border-radius:var(--r);cursor:pointer;color:var(--text2);transition:all var(--ts)}
+.menu-btn:hover{border-color:var(--gold);color:var(--gold)}
+ 
+/* ══ NOTIFICATION PANEL ══ */
+.notif-panel{position:absolute;top:calc(100% + 8px);right:0;width:320px;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r2);box-shadow:0 20px 60px rgba(0,0,0,.6);z-index:200;animation:scaleIn .2s var(--ease);transform-origin:top right}
+.notif-hdr{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.notif-hdr-title{font-size:13px;font-weight:500;color:var(--text)}
+.notif-hdr-clear{font-size:10px;color:var(--gold);cursor:pointer;letter-spacing:.1em;text-transform:uppercase}
+.notif-item{padding:12px 18px;border-bottom:1px solid var(--border);cursor:pointer;transition:background var(--ts);display:flex;gap:10px;align-items:flex-start}
+.notif-item:hover{background:var(--bg3)}
+.notif-item:last-child{border:none}
+.notif-icon{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px}
+.notif-body{flex:1;min-width:0}
+.notif-msg{font-size:12px;color:var(--text2);line-height:1.5}
+.notif-msg strong{color:var(--text)}
+.notif-time{font-size:10px;color:var(--text3);margin-top:2px;font-family:var(--f-mono)}
+.notif-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);margin-top:6px;flex-shrink:0}
+ 
+/* ══ MAIN CONTENT ══ */
+.main{background:var(--bg);overflow-y:auto;min-height:0}
+.page-wrap{padding:28px}
+ 
+/* ══ STATS GRID ══ */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.stat-card{
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);
+  padding:22px 24px;position:relative;overflow:hidden;cursor:default;
+  transition:border-color var(--t),transform var(--t);
+}
+.stat-card:hover{border-color:var(--border2);transform:translateY(-2px)}
+.stat-card::after{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent,var(--gold)),transparent);opacity:0;transition:opacity var(--t)}
+.stat-card:hover::after{opacity:1}
+.stat-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px}
+.stat-icon{width:40px;height:40px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;font-size:18px}
+.stat-badge{font-size:10px;font-weight:600;padding:3px 8px;border-radius:99px;display:flex;align-items:center;gap:3px;letter-spacing:.04em}
+.stat-badge.up{background:var(--green-dim);color:var(--green)}
+.stat-badge.down{background:var(--red-dim);color:var(--red)}
+.stat-value{font-family:var(--f-mono);font-size:28px;font-weight:500;letter-spacing:-.02em;line-height:1;margin-bottom:6px;animation:countUp .5s var(--ease) both}
+.stat-label{font-size:11px;color:var(--text2);letter-spacing:.06em}
+.stat-bar{height:3px;background:var(--bg4);border-radius:99px;margin-top:16px;overflow:hidden}
+.stat-bar-fill{height:100%;border-radius:99px;transition:width 1.2s var(--ease)}
+.sparkline{display:flex;align-items:flex-end;gap:3px;height:40px;margin-top:12px}
+.spark-bar{flex:1;border-radius:1px;opacity:.7;min-height:3px;transition:opacity .2s;cursor:pointer}
+.spark-bar:hover{opacity:1}
+ 
+/* ══ CHART CARDS ══ */
+.charts-grid{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:24px}
+.chart-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:24px}
+.chart-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+.chart-title{font-family:var(--f-display);font-size:17px;font-weight:400;color:var(--text);margin-bottom:3px}
+.chart-sub{font-size:11px;color:var(--text2)}
+.chart-tabs{display:flex;gap:0}
+.chart-tab{padding:5px 12px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;border:1px solid var(--border);background:none;color:var(--text3);transition:all var(--ts)}
+.chart-tab:first-child{border-radius:var(--r) 0 0 var(--r)}
+.chart-tab:last-child{border-radius:0 var(--r) var(--r) 0;margin-left:-1px}
+.chart-tab.active{background:var(--gold-dim);color:var(--gold);border-color:rgba(201,169,110,.3);z-index:1;position:relative}
+.legend-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.chart-wrap{position:relative}
+.svg-chart{width:100%;overflow:visible}
+.chart-tooltip{
+  position:absolute;background:var(--bg3);border:1px solid var(--border2);
+  padding:8px 12px;border-radius:var(--r);font-size:11px;pointer-events:none;
+  z-index:50;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.4);
+}
+/* Donut */
+.donut-wrap{display:flex;flex-direction:column;align-items:center;gap:16px}
+.donut-item{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border)}
+.donut-item:last-child{border:none}
+.donut-item-label{font-size:12px;color:var(--text2)}
+.donut-item-val{font-family:var(--f-mono);font-size:12px;font-weight:500;color:var(--text)}
+/* Bar chart */
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:160px;padding-bottom:24px;position:relative}
+.bar-chart::before{content:'';position:absolute;left:0;right:0;bottom:24px;height:1px;background:var(--border)}
+.bar-group{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bar-wrap{flex:1;width:100%;display:flex;align-items:flex-end}
+.bar{flex:1;border-radius:var(--r) var(--r) 0 0;cursor:pointer;transition:opacity .2s,filter .2s}
+.bar:hover{opacity:.8;filter:brightness(1.25)}
+.bar-lbl{font-size:9px;color:var(--text3);letter-spacing:.06em;text-align:center}
+/* Quick stats row under line chart */
+.quick-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.qs-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:12px;text-align:center}
+.qs-val{font-family:var(--f-mono);font-size:17px;font-weight:500;color:var(--text);line-height:1}
+.qs-lbl{font-size:9px;color:var(--text3);margin-top:4px;letter-spacing:.12em;text-transform:uppercase}
+/* Activity + Top products row */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.activity-feed{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:24px}
+.activity-item{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.activity-item:last-child{border:none}
+.act-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.act-text{font-size:12px;color:var(--text2);line-height:1.5}
+.act-text strong{color:var(--text)}
+.act-time{font-size:10px;color:var(--text3);margin-top:2px;font-family:var(--f-mono)}
+/* Kanban */
+.kanban{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:0}
+.kb-col{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);overflow:hidden}
+.kb-head{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.kb-label{font-size:10px;letter-spacing:.18em;text-transform:uppercase;font-weight:600}
+.kb-count{font-family:var(--f-mono);font-size:11px;background:var(--bg3);padding:2px 8px;border-radius:99px;color:var(--text2)}
+.kb-body{padding:10px;display:flex;flex-direction:column;gap:8px;min-height:100px}
+.order-mini{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:12px;cursor:pointer;transition:border-color var(--ts),transform var(--ts)}
+.order-mini:hover{border-color:var(--border2);transform:translateY(-1px)}
+.order-mini-id{font-family:var(--f-mono);font-size:10px;color:var(--gold);margin-bottom:4px}
+.order-mini-name{font-size:12px;font-weight:500;color:var(--text);margin-bottom:2px}
+.order-mini-prod{font-size:10px;color:var(--text3)}
+.order-mini-price{font-family:var(--f-mono);font-size:13px;color:var(--gold);margin-top:8px;font-weight:500}
+ 
+/* ══ TABLE ══ */
+.table-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);overflow:hidden;margin-bottom:24px}
+.tbl-toolbar{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--border);gap:12px;flex-wrap:wrap}
+.tbl-title{font-family:var(--f-display);font-size:16px;font-weight:400;color:var(--text)}
+.tbl-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+/* ── FIX: sort-sel was missing from CSS ── */
+.sort-sel{
+  background:var(--bg3);border:1px solid var(--border);color:var(--text2);
+  padding:7px 14px;font-size:11px;letter-spacing:.08em;outline:none;cursor:pointer;
+  border-radius:var(--r);transition:border-color var(--ts);appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%234a4642' d='M0 0l5 6 5-6z'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center;padding-right:28px;
+}
+.sort-sel:focus,.sort-sel:hover{border-color:var(--gold)}
+.t-search{display:flex;align-items:center;gap:7px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:7px 11px;transition:border-color var(--ts)}
+.t-search:focus-within{border-color:var(--gold)}
+.t-search input{background:none;border:none;outline:none;font-size:12px;color:var(--text);width:150px}
+.t-search input::placeholder{color:var(--text3)}
+.t-btn{display:flex;align-items:center;gap:6px;padding:7px 14px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;border-radius:var(--r);transition:all var(--ts);white-space:nowrap;font-weight:500}
+.t-btn.primary{background:var(--gold);color:var(--bg);border:1px solid var(--gold)}
+.t-btn.primary:hover{background:var(--gold2)}
+.t-btn.outline{background:transparent;color:var(--text2);border:1px solid var(--border)}
+.t-btn.outline:hover{border-color:var(--gold);color:var(--gold)}
+.t-btn.danger{background:var(--red-dim);color:var(--red);border:1px solid rgba(224,85,85,.3)}
+.t-btn.danger:hover{background:var(--red);color:#fff}
+table{width:100%;border-collapse:collapse}
+thead th{padding:11px 16px;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--text3);text-align:left;background:var(--bg3);border-bottom:1px solid var(--border);font-weight:500;white-space:nowrap;cursor:pointer;transition:color var(--ts);user-select:none}
+thead th:hover{color:var(--gold)}
+tbody tr{border-bottom:1px solid var(--border);transition:background var(--ts)}
+tbody tr:hover{background:rgba(255,255,255,.015)}
+tbody tr:last-child{border:none}
+tbody td{padding:13px 16px;font-size:12px;color:var(--text2);vertical-align:middle}
+.td-img{width:44px;height:54px;object-fit:cover;border-radius:2px;background:var(--bg3);flex-shrink:0}
+.td-name{font-size:13px;font-weight:500;color:var(--text);margin-bottom:2px}
+.td-sub{font-size:10px;color:var(--text3);letter-spacing:.06em}
+.td-price{font-family:var(--f-mono);font-size:13px;color:var(--gold)}
+.td-badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:99px;font-size:10px;font-weight:600;letter-spacing:.06em;white-space:nowrap}
+.td-badge.active{background:var(--green-dim);color:var(--green)}
+.td-badge.inactive{background:var(--border);color:var(--text3)}
+.td-badge.low{background:var(--red-dim);color:var(--red)}
+.td-badge.sale{background:var(--orange-dim);color:var(--orange)}
+.td-badge.new{background:var(--blue-dim);color:var(--blue)}
+.td-badge.pending{background:var(--purple-dim);color:var(--purple)}
+.td-actions{display:flex;align-items:center;gap:4px}
+.td-act{width:30px;height:30px;display:flex;align-items:center;justify-content:center;background:var(--bg4);border:1px solid var(--border);border-radius:var(--r);cursor:pointer;color:var(--text2);transition:all var(--ts)}
+.td-act:hover{border-color:var(--gold);color:var(--gold)}
+.td-act.del:hover{border-color:var(--red);color:var(--red);background:var(--red-dim)}
+.chk{width:15px;height:15px;accent-color:var(--gold);cursor:pointer}
+.tbl-footer{display:flex;align-items:center;justify-content:space-between;padding:13px 22px;border-top:1px solid var(--border);flex-wrap:wrap;gap:10px}
+.pag-info{font-size:11px;color:var(--text3)}
+.pag-btns{display:flex;gap:4px}
+.pag-btn{width:30px;height:30px;display:flex;align-items:center;justify-content:center;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);cursor:pointer;font-size:12px;color:var(--text2);transition:all var(--ts);font-family:var(--f-mono)}
+.pag-btn:hover,.pag-btn.cur{border-color:var(--gold);color:var(--gold);background:var(--gold-dim)}
+ 
+/* ══ MODAL ══ */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(8px);z-index:1000;display:flex;align-items:center;justify-content:center;padding:24px;animation:fadeIn .2s}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r2);width:100%;max-width:680px;max-height:90vh;overflow-y:auto;animation:scaleIn .3s var(--ease);position:relative}
+.modal::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.modal-hdr{display:flex;align-items:center;justify-content:space-between;padding:22px 26px;border-bottom:1px solid var(--border)}
+.modal-title{font-family:var(--f-display);font-size:20px;font-weight:400;color:var(--text)}
+.modal-close{width:32px;height:32px;display:flex;align-items:center;justify-content:center;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);cursor:pointer;color:var(--text2);transition:all var(--ts)}
+.modal-close:hover{border-color:var(--red);color:var(--red)}
+.modal-body{padding:26px}
+.modal-footer{padding:18px 26px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:flex-end;gap:10px}
+.m-label{display:block;font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--text2);margin-bottom:7px;font-weight:500}
+.m-input{width:100%;background:var(--bg3);border:1px solid var(--border);padding:10px 13px;font-size:13px;color:var(--text);outline:none;transition:border-color var(--ts);border-radius:var(--r)}
+.m-input:focus{border-color:var(--gold)}
+.m-input::placeholder{color:var(--text3)}
+.m-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%234a4642' d='M0 0l5 6 5-6z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px;cursor:pointer}
+.m-textarea{resize:vertical;min-height:80px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-fg{margin-bottom:16px}
+.m-btn{display:inline-flex;align-items:center;gap:7px;padding:10px 18px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;cursor:pointer;border-radius:var(--r);transition:all var(--ts)}
+.m-btn.primary{background:var(--gold);color:var(--bg);border:1px solid var(--gold)}
+.m-btn.primary:hover{background:var(--gold2)}
+.m-btn.ghost{background:transparent;color:var(--text2);border:1px solid var(--border)}
+.m-btn.ghost:hover{border-color:var(--gold);color:var(--gold)}
+.m-btn.danger{background:var(--red);color:#fff;border:1px solid var(--red)}
+.m-btn.danger:hover{background:#c94444}
+.color-picker-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.color-opt{width:28px;height:28px;border-radius:50%;cursor:pointer;transition:transform .2s;border:2px solid transparent;flex-shrink:0}
+.color-opt.sel{border-color:var(--gold);box-shadow:0 0 0 2px var(--bg2),0 0 0 4px var(--gold)}
+.color-opt:hover{transform:scale(1.2)}
+.img-upload{border:1.5px dashed var(--border2);border-radius:var(--r2);padding:28px;text-align:center;cursor:pointer;transition:border-color var(--t),background var(--t);background:var(--bg3)}
+.img-upload:hover{border-color:var(--gold);background:var(--gold-dim)}
+.img-upload-icon{font-size:26px;margin-bottom:8px;opacity:.35}
+.img-upload-text{font-size:12px;color:var(--text2)}
+.img-upload-hint{font-size:10px;color:var(--text3);margin-top:4px}
+.stock-slider{width:100%;accent-color:var(--gold);cursor:pointer}
+.stock-display{font-family:var(--f-mono);font-size:22px;font-weight:500;color:var(--gold);text-align:center;padding:6px 0}
+.del-confirm{background:var(--red-dim);border:1px solid rgba(224,85,85,.3);border-radius:var(--r);padding:14px;margin-bottom:18px}
+.del-msg{font-size:13px;color:var(--text2);line-height:1.6}
+.del-msg strong{color:var(--red)}
+ 
+/* ══ PAGE TABS ══ */
+.page-tabs{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:0}
+.ptab{padding:11px 20px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all var(--ts);background:none;border-top:none;border-left:none;border-right:none}
+.ptab.active{color:var(--gold);border-bottom-color:var(--gold)}
+.ptab:hover:not(.active){color:var(--text2)}
+ 
+/* ══ SECTION HEAD ══ */
+.sec-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;gap:16px;flex-wrap:wrap}
+.sec-title{font-family:var(--f-display);font-size:24px;font-weight:400;color:var(--text);margin-bottom:4px}
+.sec-sub{font-size:12px;color:var(--text3)}
+ 
+/* ══ TOAST ══ */
+.toast-wrap{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:12px 16px;font-size:12px;display:flex;align-items:center;gap:10px;border-radius:var(--r2);animation:toastIn .35s var(--ease);box-shadow:0 12px 40px rgba(0,0,0,.5);min-width:240px;pointer-events:all}
+.toast .t-ic{flex-shrink:0}.toast.ok .t-ic{color:var(--green)}.toast.err .t-ic{color:var(--red)}.toast.warn .t-ic{color:var(--orange)}
+ 
+/* ══ MOBILE SIDEBAR ══ */
+.sidebar.mobile-open{transform:translateX(0) !important}
+.sb-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99;animation:fadeIn .2s}
+ 
+/* ══ RESPONSIVE ══ */
+@media(max-width:1200px){.stats-grid{grid-template-columns:repeat(2,1fr)}.charts-grid{grid-template-columns:1fr}.kanban{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){.two-col{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}}
+@media(max-width:768px){
+  .app-shell{grid-template-columns:1fr}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:200;transform:translateX(-100%);transition:transform var(--t)}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .kanban{grid-template-columns:1fr 1fr}
+  .page-wrap{padding:16px}
+  .hdr-search{display:none}
+}
+@media(max-width:480px){.stats-grid{grid-template-columns:1fr}.kanban{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useRef,useCallback,useMemo,createContext,useContext}=React;
+ 
+/* ════ DATA ════ */
+const INIT_PRODUCTS=[
+  {id:1,name:"Merino Wool Overcoat",cat:"Outerwear",price:385,oldPrice:520,stock:24,status:"active",badge:"sale",rating:4.8,reviews:124,img:"https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=200&q=70",colors:["#1a1a1a","#5a4a38","#3d4d3f"],sizes:["XS","S","M","L","XL"],sales:67,revenue:25795},
+  {id:2,name:"Silk Slip Dress",cat:"Dresses",price:245,oldPrice:null,stock:18,status:"active",badge:"new",rating:4.9,reviews:88,img:"https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?w=200&q=70",colors:["#c8b9a0","#1a1a1a"],sizes:["XS","S","M","L"],sales:45,revenue:11025},
+  {id:3,name:"Cashmere Ribbed Knit",cat:"Knitwear",price:180,oldPrice:220,stock:6,status:"active",badge:"sale",rating:4.7,reviews:201,img:"https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=200&q=70",colors:["#c0a882","#1a1a1a"],sizes:["XS","S","M","L","XL","XXL"],sales:92,revenue:16560},
+  {id:4,name:"High-Waist Trousers",cat:"Bottoms",price:195,oldPrice:null,stock:0,status:"inactive",badge:"new",rating:4.6,reviews:67,img:"https://images.unsplash.com/photo-1594938298603-c8148c4b4927?w=200&q=70",colors:["#1a1a1a","#5a4a38"],sizes:["XS","S","M","L","XL"],sales:31,revenue:6045},
+  {id:5,name:"Leather Bucket Bag",cat:"Bags",price:340,oldPrice:null,stock:12,status:"active",badge:null,rating:4.9,reviews:156,img:"https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=200&q=70",colors:["#1a1a1a","#6b2e1f","#b8986a"],sizes:["ONE SIZE"],sales:88,revenue:29920},
+  {id:6,name:"Linen Oversized Blazer",cat:"Outerwear",price:275,oldPrice:310,stock:9,status:"active",badge:"sale",rating:4.5,reviews:43,img:"https://images.unsplash.com/photo-1551488831-00ddcb6c6bd3?w=200&q=70",colors:["#ddd0b8","#1a1a1a"],sizes:["XS","S","M","L","XL"],sales:28,revenue:7700},
+  {id:7,name:"Strappy Block Heel",cat:"Shoes",price:220,oldPrice:null,stock:15,status:"active",badge:"new",rating:4.8,reviews:92,img:"https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=200&q=70",colors:["#b8986a","#1a1a1a"],sizes:["36","37","38","39","40","41"],sales:54,revenue:11880},
+  {id:8,name:"Oversized Silk Scarf",cat:"Accessories",price:95,oldPrice:null,stock:34,status:"active",badge:null,rating:4.7,reviews:178,img:"https://images.unsplash.com/photo-1601924994987-69e26d50dc26?w=200&q=70",colors:["#c8a870","#3d5a6e"],sizes:["ONE SIZE"],sales:112,revenue:10640},
+  {id:9,name:"Gold Chain Necklace",cat:"Jewelry",price:145,oldPrice:null,stock:22,status:"active",badge:null,rating:4.9,reviews:237,img:"https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=200&q=70",colors:["#b8986a"],sizes:["ONE SIZE"],sales:134,revenue:19430},
+  {id:10,name:"Wide Brim Raffia Hat",cat:"Accessories",price:85,oldPrice:null,stock:3,status:"active",badge:"new",rating:4.5,reviews:54,img:"https://images.unsplash.com/photo-1572307480813-ceb0e59d8325?w=200&q=70",colors:["#c8b898","#1a1a1a"],sizes:["S/M","L/XL"],sales:47,revenue:3995},
+];
+const INIT_ORDERS=[
+  {id:"#ORD-7821",customer:"Camille Dupont",email:"c.dupont@email.com",items:3,total:870,status:"delivered",date:"2025-01-15",product:"Merino Wool Overcoat"},
+  {id:"#ORD-7820",customer:"Isabelle Renard",email:"i.renard@email.com",items:1,total:245,status:"processing",date:"2025-01-15",product:"Silk Slip Dress"},
+  {id:"#ORD-7819",customer:"Sophie Martin",email:"s.martin@email.com",items:2,total:420,status:"shipped",date:"2025-01-14",product:"Cashmere Ribbed Knit"},
+  {id:"#ORD-7818",customer:"Marie Leblanc",email:"m.leblanc@email.com",items:1,total:340,status:"pending",date:"2025-01-14",product:"Leather Bucket Bag"},
+  {id:"#ORD-7817",customer:"Clara Fontaine",email:"c.fontaine@email.com",items:4,total:1120,status:"delivered",date:"2025-01-13",product:"Multiple Items"},
+  {id:"#ORD-7816",customer:"Emma Rousseau",email:"e.rousseau@email.com",items:1,total:220,status:"cancelled",date:"2025-01-13",product:"Strappy Block Heel"},
+  {id:"#ORD-7815",customer:"Léa Bernard",email:"l.bernard@email.com",items:2,total:565,status:"delivered",date:"2025-01-12",product:"Gold Chain Necklace"},
+  {id:"#ORD-7814",customer:"Alice Moreau",email:"a.moreau@email.com",items:1,total:275,status:"shipped",date:"2025-01-12",product:"Linen Oversized Blazer"},
+];
+const SALES_DATA={
+  week:[{d:"Mon",rev:2840,ord:12},{d:"Tue",rev:3120,ord:16},{d:"Wed",rev:2650,ord:11},{d:"Thu",rev:4200,ord:21},{d:"Fri",rev:5100,ord:28},{d:"Sat",rev:6800,ord:34},{d:"Sun",rev:4300,ord:22}],
+  month:[{d:"W1",rev:18400,ord:92},{d:"W2",rev:22100,ord:108},{d:"W3",rev:19800,ord:98},{d:"W4",rev:28600,ord:143}],
+  year:[{d:"Jan",rev:48200,ord:241},{d:"Feb",rev:52100,ord:261},{d:"Mar",rev:44800,ord:224},{d:"Apr",rev:61200,ord:306},{d:"May",rev:58400,ord:292},{d:"Jun",rev:72300,ord:361},{d:"Jul",rev:68900,ord:344},{d:"Aug",rev:81200,ord:406},{d:"Sep",rev:74500,ord:373},{d:"Oct",rev:92100,ord:461},{d:"Nov",rev:108400,ord:542},{d:"Dec",rev:124600,ord:623}],
+};
+const COLORS=["#1a1a1a","#5a4a38","#3d4d3f","#c0a882","#b8986a","#6b2e1f","#c8b9a0","#ddd0b8","#c8a870","#3d5a6e"];
+const ALL_SIZES=['XS','S','M','L','XL','XXL','36','37','38','39','40','41','ONE SIZE','S/M','L/XL'];
+ 
+/* ════ ICONS ════ */
+const RAW={
+  dashboard:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>,
+  products:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>,
+  orders:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>,
+  analytics:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/></svg>,
+  customers:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>,
+  settings:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>,
+  logout:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>,
+  bell:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>,
+  search:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>,
+  plus:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>,
+  edit:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>,
+  trash:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>,
+  eye:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>,
+  check:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><polyline points="20 6 9 17 4 12"/></svg>,
+  x:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>,
+  download:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>,
+  refresh:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>,
+  chevd:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><polyline points="6 9 12 15 18 9"/></svg>,
+  chevu:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><polyline points="18 15 12 9 6 15"/></svg>,
+  arru:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>,
+  arrd:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>,
+  copy:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>,
+  tag:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>,
+  menu:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>,
+  lock:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>,
+  upload:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3"/></svg>,
+};
+const Ic=({n,s=16})=><span style={{width:s,height:s,display:'inline-flex',flexShrink:0,alignItems:'center',justifyContent:'center'}}>{React.cloneElement(RAW[n]||<svg/>,{width:s,height:s})}</span>;
+ 
+/* ════ CONTEXT ════ */
+const Ctx=createContext(null);
+const useApp=()=>useContext(Ctx);
+ 
+function Provider({children}){
+  const [authed,setAuthed]=useState(false);
+  const [page,setPage]=useState('dashboard');
+  const [products,setProducts]=useState(INIT_PRODUCTS);
+  const [orders,setOrders]=useState(INIT_ORDERS);
+  const [toasts,setToasts]=useState([]);
+  const [collapsed,setCollapsed]=useState(false);
+  const [mobileOpen,setMobileOpen]=useState(false);
+ 
+  const toast=useCallback((msg,type='ok')=>{
+    const id=Date.now()+Math.random();
+    setToasts(t=>[...t,{id,msg,type}]);
+    setTimeout(()=>setToasts(t=>t.filter(x=>x.id!==id)),3500);
+  },[]);
+ 
+  const nav=useCallback((p)=>{setPage(p);setMobileOpen(false);},[]);
+ 
+  const addProduct=useCallback((p)=>{
+    setProducts(prev=>[...prev,{...p,id:Date.now(),sales:0,revenue:0}]);
+    toast('Product created successfully','ok');
+  },[toast]);
+ 
+  const updateProduct=useCallback((id,data)=>{
+    setProducts(prev=>prev.map(p=>p.id===id?{...p,...data}:p));
+    toast('Product updated successfully','ok');
+  },[toast]);
+ 
+  const deleteProduct=useCallback((id)=>{
+    setProducts(prev=>prev.filter(p=>p.id!==id));
+    toast('Product deleted','warn');
+  },[toast]);
+ 
+  const updateOrderStatus=useCallback((id,status)=>{
+    setOrders(prev=>prev.map(o=>o.id===id?{...o,status}:o));
+    toast(`Order ${id} → ${status}`,'ok');
+  },[toast]);
+ 
+  return <Ctx.Provider value={{authed,setAuthed,page,nav,products,addProduct,updateProduct,deleteProduct,orders,updateOrderStatus,toasts,toast,collapsed,setCollapsed,mobileOpen,setMobileOpen}}>
+    {children}
+  </Ctx.Provider>;
+}
+ 
+/* ════ LOGIN ════ */
+function Login(){
+  const {setAuthed,toast}=useApp();
+  const [f,setF]=useState({email:'admin@noir.com',pass:'admin123'});
+  const [err,setErr]=useState({});
+  const [loading,setLoading]=useState(false);
+ 
+  const submit=e=>{
+    e.preventDefault();
+    const e2={};
+    if(!f.email)e2.email='Email is required';
+    if(!f.pass)e2.pass='Password is required';
+    if(Object.keys(e2).length){setErr(e2);return;}
+    setLoading(true);
+    setTimeout(()=>{
+      if(f.email==='admin@noir.com'&&f.pass==='admin123'){
+        setAuthed(true);
+        toast('Welcome back, Admin! 👑','ok');
+      }else{
+        setErr({pass:'Invalid credentials'});
+        setLoading(false);
+      }
+    },1000);
+  };
+ 
+  return <div className="login-wrap">
+    <div className="lg-bg-grad"/><div className="lg-grid"/>
+    <div className="login-card">
+      <div className="login-logo afu">NOIR<span>.</span></div>
+      <div className="login-sub afu d1">Admin Control Centre</div>
+      <form onSubmit={submit} noValidate>
+        <div className="form-group afu d2">
+          <label className="form-label">Email Address</label>
+          <input className={`form-input${err.email?' err':''}`} type="email" value={f.email} onChange={e=>setF({...f,email:e.target.value})} placeholder="admin@noir.com"/>
+          {err.email&&<div className="login-err">{err.email}</div>}
+        </div>
+        <div className="form-group afu d3">
+          <label className="form-label">Password</label>
+          <input className={`form-input${err.pass?' err':''}`} type="password" value={f.pass} onChange={e=>setF({...f,pass:e.target.value})} placeholder="••••••••"/>
+          {err.pass&&<div className="login-err">{err.pass}</div>}
+        </div>
+        <button type="submit" className="m-btn primary" style={{width:'100%',justifyContent:'center',padding:'13px',marginTop:6}} disabled={loading}>
+          {loading?<><span style={{animation:'spin 1s linear infinite',display:'inline-block',marginRight:6}}>↻</span>Signing In…</> : <><Ic n="check" s={14}/>Sign In to Dashboard</>}
+        </button>
+      </form>
+      <div className="login-hint afu d5">
+        <strong>Demo Credentials</strong><br/>
+        Email: admin@noir.com · Pass: admin123
+      </div>
+    </div>
+  </div>;
+}
+ 
+/* ════ SIDEBAR ════ */
+function Sidebar(){
+  const {page,nav,collapsed,setCollapsed,mobileOpen,setAuthed}=useApp();
+  const items=[
+    {k:'dashboard',l:'Dashboard',n:'dashboard'},
+    {k:'products',l:'Products',n:'products',cnt:'10'},
+    {k:'orders',l:'Orders',n:'orders',cnt:'3'},
+    {k:'analytics',l:'Analytics',n:'analytics'},
+    {k:'customers',l:'Customers',n:'customers'},
+  ];
+  return <aside className={`sidebar${mobileOpen?' mobile-open':''}`} style={collapsed?{width:64}:{}}>
+    <div className="sb-header">
+      {!collapsed&&<><div className="sb-logo">NOIR<span>.</span></div><div className="sb-badge">Admin</div></>}
+      {collapsed&&<div style={{fontFamily:'var(--f-display)',fontSize:18,color:'var(--gold)',fontWeight:600,margin:'0 auto'}}>N</div>}
+    </div>
+    <nav className="sb-nav">
+      {!collapsed&&<div className="sb-section">Main</div>}
+      {items.map(it=><div key={it.k} className={`nav-item${page===it.k?' active':''}`} onClick={()=>nav(it.k)} title={collapsed?it.l:''}>
+        <div className="nav-icon"><Ic n={it.n} s={16}/></div>
+        {!collapsed&&<span className="nav-label">{it.l}</span>}
+        {!collapsed&&it.cnt&&<span className="nav-count">{it.cnt}</span>}
+      </div>)}
+      {!collapsed&&<div className="sb-section" style={{marginTop:8}}>System</div>}
+      <div className={`nav-item${page==='settings'?' active':''}`} onClick={()=>nav('settings')} title={collapsed?'Settings':''}>
+        <div className="nav-icon"><Ic n="settings" s={16}/></div>
+        {!collapsed&&<span className="nav-label">Settings</span>}
+      </div>
+    </nav>
+    <div className="sb-footer">
+      <div className="sb-user" onClick={()=>setAuthed(false)}>
+        <div className="user-av">AD</div>
+        {!collapsed&&<div style={{flex:1,minWidth:0}}>
+          <div className="user-name-t">Admin User</div>
+          <div className="user-role-t">Super Admin</div>
+        </div>}
+        {!collapsed&&<Ic n="logout" s={14}/>}
+      </div>
+    </div>
+  </aside>;
+}
+ 
+/* ════ HEADER ════ */
+function Header(){
+  const {page,setCollapsed,setMobileOpen,toast}=useApp();
+  const [notifOpen,setNotifOpen]=useState(false);
+  const nRef=useRef(null);
+  const NOTIFS=[
+    {icon:'📦',msg:<><strong>New order</strong> #ORD-7822 from Camille D.</>,time:'2m ago',bg:'var(--blue-dim)',dot:true},
+    {icon:'⚠️',msg:<><strong>Low stock:</strong> Raffia Hat — 3 units left</>,time:'18m ago',bg:'var(--orange-dim)',dot:true},
+    {icon:'✅',msg:<>Order <strong>#ORD-7819</strong> shipped via DHL</>,time:'1h ago',bg:'var(--green-dim)',dot:false},
+    {icon:'⭐',msg:<>New <strong>5-star review</strong> on Gold Necklace</>,time:'3h ago',bg:'var(--gold-dim)',dot:false},
+  ];
+  const TITLES={dashboard:'Dashboard',products:'Products',orders:'Orders',analytics:'Analytics',customers:'Customers',settings:'Settings'};
+  useEffect(()=>{
+    const h=e=>{if(nRef.current&&!nRef.current.contains(e.target))setNotifOpen(false);};
+    document.addEventListener('mousedown',h);
+    return()=>document.removeEventListener('mousedown',h);
+  },[]);
+  return <header className="header">
+    <div className="hdr-left">
+      <button className="menu-btn" onClick={()=>{setMobileOpen(m=>!m);setCollapsed(c=>!c);}}>
+        <Ic n="menu" s={16}/>
+      </button>
+      <div className="hdr-title">{TITLES[page]||'Dashboard'}</div>
+    </div>
+    <div className="hdr-right">
+      <div className="hdr-search"><Ic n="search" s={14}/><input placeholder="Quick search…"/></div>
+      <button className="hdr-btn" onClick={()=>toast('Data refreshed','ok')}><Ic n="refresh" s={15}/></button>
+      <div style={{position:'relative'}} ref={nRef}>
+        <button className="hdr-btn" onClick={()=>setNotifOpen(o=>!o)}>
+          <Ic n="bell" s={15}/><span className="hdr-badge">2</span>
+        </button>
+        {notifOpen&&<div className="notif-panel">
+          <div className="notif-hdr">
+            <span className="notif-hdr-title">Notifications</span>
+            <span className="notif-hdr-clear" onClick={()=>setNotifOpen(false)}>Clear all</span>
+          </div>
+          {NOTIFS.map((n,i)=><div key={i} className="notif-item">
+            <div className="notif-icon" style={{background:n.bg}}>{n.icon}</div>
+            <div className="notif-body"><div className="notif-msg">{n.msg}</div><div className="notif-time">{n.time}</div></div>
+            {n.dot&&<div className="notif-dot"/>}
+          </div>)}
+        </div>}
+      </div>
+      <div style={{width:34,height:34,borderRadius:'50%',background:'linear-gradient(135deg,var(--gold),var(--gold2))',display:'flex',alignItems:'center',justifyContent:'center',fontSize:11,fontWeight:700,color:'var(--bg)',cursor:'pointer',fontFamily:'var(--f-display)',flexShrink:0}}>AD</div>
+    </div>
+  </header>;
+}
+ 
+/* ════ SPARKLINE ════ */
+function Sparkline({data,color}){
+  const mx=Math.max(...data);
+  return <div className="sparkline">
+    {data.map((v,i)=><div key={i} className="spark-bar" style={{height:`${(v/mx)*100}%`,background:color||'var(--gold)'}}/>)}
+  </div>;
+}
+ 
+/* ════ LINE CHART (SVG) ════ */
+function LineChart({data,period}){
+  const [hov,setHov]=useState(null);
+  const W=520,H=180,pad={t:10,r:20,b:30,l:50};
+  const pts=data[period]||data.week;
+  const maxR=Math.max(...pts.map(d=>d.rev));
+  const minR=Math.min(...pts.map(d=>d.rev));
+  const sx=i=>pad.l+(i/(pts.length-1))*(W-pad.l-pad.r);
+  const sy=v=>pad.t+(1-(v-minR)/(maxR-minR||1))*(H-pad.t-pad.b);
+  const line=pts.map((d,i)=>`${i===0?'M':'L'}${sx(i)},${sy(d.rev)}`).join(' ');
+  const area=`${line} L${sx(pts.length-1)},${H-pad.b} L${sx(0)},${H-pad.b} Z`;
+  const grids=[0,.25,.5,.75,1].map(t=>pad.t+(1-t)*(H-pad.t-pad.b));
+  return <div className="chart-wrap" style={{position:'relative'}}>
+    <svg viewBox={`0 0 ${W} ${H}`} className="svg-chart">
+      <defs>
+        <linearGradient id="ag" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="var(--gold)" stopOpacity=".18"/>
+          <stop offset="100%" stopColor="var(--gold)" stopOpacity="0"/>
+        </linearGradient>
+        <linearGradient id="lg2" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="var(--gold)" stopOpacity=".4"/>
+          <stop offset="50%" stopColor="var(--gold2)" stopOpacity="1"/>
+          <stop offset="100%" stopColor="var(--gold)" stopOpacity=".4"/>
+        </linearGradient>
+      </defs>
+      {grids.map((y,i)=><line key={i} x1={pad.l} y1={y} x2={W-pad.r} y2={y} stroke="var(--border)" strokeWidth="1"/>)}
+      {pts.map((d,i)=><text key={i} x={sx(i)} y={H-pad.b+16} textAnchor="middle" fontSize="9" fill="var(--text3)" fontFamily="JetBrains Mono,monospace">{d.d}</text>)}
+      {[0,.25,.5,.75,1].map((t,i)=><text key={i} x={pad.l-6} y={grids[i]+4} textAnchor="end" fontSize="9" fill="var(--text3)" fontFamily="JetBrains Mono,monospace">${((minR+t*(maxR-minR))/1000).toFixed(0)}k</text>)}
+      <path d={area} fill="url(#ag)"/>
+      <path d={line} fill="none" stroke="url(#lg2)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+      {pts.map((d,i)=><g key={i} onMouseEnter={()=>setHov({...d,x:sx(i),y:sy(d.rev),i})} onMouseLeave={()=>setHov(null)}>
+        <circle cx={sx(i)} cy={sy(d.rev)} r="10" fill="transparent" style={{cursor:'crosshair'}}/>
+        <circle cx={sx(i)} cy={sy(d.rev)} r={hov&&hov.i===i?5:3} fill={hov&&hov.i===i?'var(--gold2)':'var(--gold)'} stroke="var(--bg2)" strokeWidth="2" style={{transition:'r .15s'}}/>
+      </g>)}
+    </svg>
+    {hov&&<div className="chart-tooltip" style={{left:hov.x,top:hov.y-50,transform:'translateX(-50%)',position:'absolute'}}>
+      <div style={{fontWeight:600,color:'var(--gold)',fontFamily:'var(--f-mono)'}}>${hov.rev.toLocaleString()}</div>
+      <div style={{fontSize:10,color:'var(--text3)'}}>{hov.ord} orders · {hov.d}</div>
+    </div>}
+  </div>;
+}
+ 
+/* ════ BAR CHART ════ */
+function BarChart({products}){
+  const top=[...products].sort((a,b)=>b.sales-a.sales).slice(0,6);
+  const mx=Math.max(...top.map(p=>p.sales));
+  return <div className="bar-chart">
+    {top.map((p,i)=><div key={p.id} className="bar-group">
+      <div className="bar-wrap">
+        <div className="bar" title={`${p.name}: ${p.sales}`}
+          style={{height:`${(p.sales/mx)*100}%`,background:'linear-gradient(to top,var(--gold),var(--gold2))',opacity:1-i*.09,transition:`height 1s ${i*.1}s var(--ease)`}}
+        />
+      </div>
+      <div className="bar-lbl">{p.name.split(' ').slice(-1)[0]}</div>
+    </div>)}
+  </div>;
+}
+ 
+/* ════ DONUT CHART ════ */
+function DonutChart({products}){
+  const cm={};
+  products.forEach(p=>{cm[p.cat]=(cm[p.cat]||0)+p.revenue;});
+  const ent=Object.entries(cm).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const total=ent.reduce((s,[,v])=>s+v,0);
+  const cols=['var(--gold)','var(--blue)','var(--green)','var(--orange)','var(--purple)'];
+  const R=58,cx=80,cy=80,sw=20;
+  let off=0;
+  const arcs=ent.map(([k,v],i)=>{
+    const pct=v/total;
+    const dash=pct*2*Math.PI*R;
+    const gap=2*Math.PI*R-dash;
+    const start=off;
+    off+=pct*360;
+    return {k,v,dash,gap,start,color:cols[i]};
+  });
+  return <div className="donut-wrap">
+    <div style={{position:'relative',width:160,height:160,flexShrink:0}}>
+      <svg viewBox="0 0 160 160" width={160} height={160}>
+        <circle cx={cx} cy={cy} r={R} fill="none" stroke="var(--border)" strokeWidth={sw}/>
+        {arcs.map((a,i)=><circle key={i} cx={cx} cy={cy} r={R} fill="none" stroke={a.color} strokeWidth={sw}
+          strokeDasharray={`${a.dash} ${a.gap}`}
+          strokeDashoffset={-a.start/360*2*Math.PI*R}
+          style={{transform:'rotate(-90deg)',transformOrigin:`${cx}px ${cy}px`,transition:`stroke-dasharray .8s ${i*.1}s var(--ease)`}}
+        />)}
+        <text x={cx} y={cy-5} textAnchor="middle" fontSize="16" fontWeight="500" fill="var(--text)" fontFamily="JetBrains Mono,monospace">${Math.round(total/1000)}k</text>
+        <text x={cx} y={cy+12} textAnchor="middle" fontSize="8" fill="var(--text3)" letterSpacing="1">REVENUE</text>
+      </svg>
+    </div>
+    <div style={{width:'100%'}}>
+      {arcs.map((a,i)=><div key={i} className="donut-item">
+        <div style={{display:'flex',alignItems:'center',gap:8}}>
+          <div className="legend-dot" style={{background:a.color}}/>
+          <span className="donut-item-label">{a.k}</span>
+        </div>
+        <span className="donut-item-val">${(a.v/1000).toFixed(1)}k</span>
+      </div>)}
+    </div>
+  </div>;
+}
+ 
+/* ════ STAT CARD ════ */
+function StatCard({icon,label,value,prefix='',change,color,barW=70,delay=0,sparkData}){
+  return <div className="stat-card afu" style={{'--accent':color,animationDelay:`${delay}s`}}>
+    <div className="stat-top">
+      <div className="stat-icon" style={{background:`${color}20`}}><span style={{fontSize:18}}>{icon}</span></div>
+      {change!==undefined&&<span className={`stat-badge ${change>=0?'up':'down'}`}>
+        {change>=0?<Ic n="arru" s={10}/>:<Ic n="arrd" s={10}/>}{Math.abs(change)}%
+      </span>}
+    </div>
+    <div className="stat-value" style={{color}}>{prefix}{typeof value==='number'?value.toLocaleString():value}</div>
+    <div className="stat-label">{label}</div>
+    {sparkData?<Sparkline data={sparkData} color={color}/>:<div className="stat-bar"><div className="stat-bar-fill" style={{width:`${barW}%`,background:color}}/></div>}
+  </div>;
+}
+ 
+/* ════ DASHBOARD ════ */
+function Dashboard(){
+  const {products,orders}=useApp();
+  const [period,setPeriod]=useState('month');
+  const totalRev=products.reduce((s,p)=>s+p.revenue,0);
+  const avgOrd=Math.round(totalRev/(orders.filter(o=>o.status!=='cancelled').length||1));
+  const ACT=[
+    {c:'var(--green)',t:<>New order <strong>#ORD-7822</strong> placed — $870</>,time:'2 min ago'},
+    {c:'var(--orange)',t:<>Stock alert: <strong>Raffia Hat</strong> only 3 units left</>,time:'18 min ago'},
+    {c:'var(--blue)',t:<>Order <strong>#ORD-7819</strong> shipped via DHL</>,time:'1 hr ago'},
+    {c:'var(--gold)',t:<>5-star review on <strong>Gold Chain Necklace</strong></>,time:'3 hrs ago'},
+    {c:'var(--green)',t:<><strong>Silk Slip Dress</strong> restocked — 18 units added</>,time:'5 hrs ago'},
+    {c:'var(--purple)',t:<>New customer: <strong>Marie Leblanc</strong></>,time:'6 hrs ago'},
+  ];
+  const pd=SALES_DATA[period]||SALES_DATA.week;
+  return <div className="page-wrap">
+    {/* KPI Cards */}
+    <div className="stats-grid">
+      <StatCard icon="💰" label="Total Revenue" value={totalRev} prefix="$" change={18.4} color="var(--gold)" delay={0} sparkData={[40,55,45,70,65,85,90,78,95,88,100,95]}/>
+      <StatCard icon="📦" label="Total Orders" value={orders.length} change={12.1} color="var(--blue)" barW={65} delay={.06} sparkData={[30,45,38,55,50,68,72,60,75,70,82,78]}/>
+      <StatCard icon="🛍️" label="Products Listed" value={products.length} change={5.3} color="var(--green)" barW={50} delay={.12} sparkData={[8,9,9,10,10,10,10,10,10,10,10,10]}/>
+      <StatCard icon="💳" label="Avg Order Value" value={avgOrd} prefix="$" change={-2.1} color="var(--orange)" barW={58} delay={.18} sparkData={[320,380,355,410,390,425,380,420,398,432,415,430]}/>
+    </div>
+ 
+    {/* Charts */}
+    <div className="charts-grid">
+      <div className="chart-card afu d3">
+        <div className="chart-header">
+          <div><div className="chart-title">Revenue Overview</div><div className="chart-sub">Sales performance over time</div></div>
+          <div className="chart-tabs">
+            {['week','month','year'].map(p=><button key={p} className={`chart-tab${period===p?' active':''}`} onClick={()=>setPeriod(p)}>{p}</button>)}
+          </div>
+        </div>
+        <LineChart data={SALES_DATA} period={period}/>
+        <div className="quick-stats">
+          {[['$'+(pd.reduce((s,d)=>s+d.rev,0)/1000).toFixed(1)+'k','Period Revenue'],
+            [pd.reduce((s,d)=>s+d.ord,0),'Total Orders'],
+            ['$'+Math.round(pd.reduce((s,d)=>s+d.rev,0)/(pd.reduce((s,d)=>s+d.ord,0)||1)),'Avg Order'],
+          ].map(([v,l],i)=><div key={i} className="qs-card"><div className="qs-val">{v}</div><div className="qs-lbl">{l}</div></div>)}
+        </div>
+      </div>
+      <div className="chart-card afu d4">
+        <div className="chart-header"><div><div className="chart-title">Revenue by Category</div><div className="chart-sub">Breakdown by product type</div></div></div>
+        <DonutChart products={products}/>
+      </div>
+    </div>
+ 
+    {/* Top sellers + Activity */}
+    <div className="two-col">
+      <div className="chart-card afu d5">
+        <div className="chart-header"><div><div className="chart-title">Top Sellers</div><div className="chart-sub">By units sold</div></div></div>
+        <BarChart products={products}/>
+        <div style={{borderTop:'1px solid var(--border)',paddingTop:14,marginTop:8}}>
+          {[...products].sort((a,b)=>b.sales-a.sales).slice(0,5).map((p,i)=>(
+            <div key={p.id} style={{display:'flex',alignItems:'center',gap:10,padding:'8px 0',borderBottom:'1px solid var(--border)'}}>
+              <span style={{fontFamily:'var(--f-mono)',fontSize:10,color:'var(--text3)',width:14}}>#{i+1}</span>
+              <img src={p.img} alt="" style={{width:32,height:40,objectFit:'cover',background:'var(--bg3)',flexShrink:0}}/>
+              <div style={{flex:1,minWidth:0}}>
+                <div style={{fontSize:12,fontWeight:500,color:'var(--text)',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{p.name}</div>
+                <div style={{fontSize:10,color:'var(--text3)'}}>{p.sales} units · ${p.revenue.toLocaleString()}</div>
+              </div>
+              <span style={{fontFamily:'var(--f-mono)',fontSize:12,color:'var(--gold)',flexShrink:0}}>${p.price}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="activity-feed afu d6">
+        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:16}}>
+          <div className="chart-title">Recent Activity</div>
+          <div style={{width:6,height:6,borderRadius:'50%',background:'var(--green)',boxShadow:'0 0 8px var(--green)',animation:'pulse 2s ease-in-out infinite'}}/>
+        </div>
+        {ACT.map((a,i)=><div key={i} className="activity-item">
+          <div className="act-dot" style={{background:a.c}}/>
+          <div style={{flex:1,minWidth:0}}>
+            <div className="act-text">{a.t}</div>
+            <div className="act-time">{a.time}</div>
+          </div>
+        </div>)}
+      </div>
+    </div>
+ 
+    {/* Order Pipeline */}
+    <div className="chart-card afu d7">
+      <div className="chart-header"><div><div className="chart-title">Order Pipeline</div><div className="chart-sub">Live status board</div></div></div>
+      <div className="kanban">
+        {[['pending','⏳','var(--orange)'],['processing','⚙️','var(--blue)'],['shipped','🚚','var(--purple)'],['delivered','✅','var(--green)']].map(([s,ic,c])=>{
+          const ords=orders.filter(o=>o.status===s);
+          return <div key={s} className="kb-col">
+            <div className="kb-head">
+              <span className="kb-label" style={{color:c}}>{ic} {s}</span>
+              <span className="kb-count">{ords.length}</span>
+            </div>
+            <div className="kb-body">
+              {ords.map(o=><div key={o.id} className="order-mini">
+                <div className="order-mini-id">{o.id}</div>
+                <div className="order-mini-name">{o.customer}</div>
+                <div className="order-mini-prod">{o.product}</div>
+                <div className="order-mini-price">${o.total}</div>
+              </div>)}
+              {!ords.length&&<div style={{fontSize:11,color:'var(--text3)',textAlign:'center',padding:'16px 0'}}>No orders</div>}
+            </div>
+          </div>;
+        })}
+      </div>
+    </div>
+  </div>;
+}
+ 
+/* ════ PRODUCT MODAL ════ */
+function ProductModal({product,onClose,onSave}){
+  const init=product?{...product}:{name:'',cat:'Outerwear',price:'',oldPrice:'',stock:0,status:'active',badge:'',colors:['#1a1a1a'],sizes:['S','M','L'],img:'',desc:'Crafted from premium materials with exceptional attention to detail.'};
+  const [f,setF]=useState(init);
+  const [tab,setTab]=useState('basic');
+  const [delConf,setDelConf]=useState(false);
+  const {deleteProduct,toast}=useApp();
+ 
+  const save=()=>{
+    if(!f.name.trim()){toast('Product name is required','err');return;}
+    if(!f.price||isNaN(f.price)){toast('Valid price is required','err');return;}
+    onSave({...f,price:parseFloat(f.price),oldPrice:f.oldPrice?parseFloat(f.oldPrice):null,stock:parseInt(f.stock)||0});
+    onClose();
+  };
+  const del=()=>{deleteProduct(product.id);onClose();};
+  const togSz=s=>setF(f=>({...f,sizes:f.sizes.includes(s)?f.sizes.filter(x=>x!==s):[...f.sizes,s]}));
+  const togCol=c=>setF(f=>({...f,colors:f.colors.includes(c)?f.colors.filter(x=>x!==c):[...f.colors,c]}));
+ 
+  return <div className="modal-bg" onClick={e=>e.target===e.currentTarget&&onClose()}>
+    <div className="modal">
+      <div className="modal-hdr">
+        <div className="modal-title">{product?'Edit Product':'Add New Product'}</div>
+        <button className="modal-close" onClick={onClose}><Ic n="x" s={14}/></button>
+      </div>
+      <div style={{padding:'0 26px'}}>
+        <div className="page-tabs">
+          {[['basic','Basic Info'],['inventory','Pricing & Stock'],['media','Media']].map(([k,l])=><button key={k} className={`ptab${tab===k?' active':''}`} onClick={()=>setTab(k)}>{l}</button>)}
+        </div>
+      </div>
+      <div className="modal-body">
+        {delConf&&<div className="del-confirm">
+          <div className="del-msg">Delete <strong>"{product?.name}"</strong>? This cannot be undone.</div>
+          <div style={{display:'flex',gap:8,marginTop:12}}>
+            <button className="m-btn danger" onClick={del}><Ic n="trash" s={13}/>Delete</button>
+            <button className="m-btn ghost" onClick={()=>setDelConf(false)}>Cancel</button>
+          </div>
+        </div>}
+ 
+        {tab==='basic'&&<div>
+          <div className="form-grid">
+            <div className="form-fg" style={{gridColumn:'1/-1'}}>
+              <label className="m-label">Product Name *</label>
+              <input className="m-input" value={f.name} onChange={e=>setF({...f,name:e.target.value})} placeholder="e.g. Merino Wool Overcoat"/>
+            </div>
+            <div className="form-fg">
+              <label className="m-label">Category</label>
+              <select className="m-input m-select" value={f.cat} onChange={e=>setF({...f,cat:e.target.value})}>
+                {['Outerwear','Dresses','Knitwear','Bottoms','Bags','Shoes','Accessories','Jewelry'].map(c=><option key={c}>{c}</option>)}
+              </select>
+            </div>
+            <div className="form-fg">
+              <label className="m-label">Badge</label>
+              <select className="m-input m-select" value={f.badge||''} onChange={e=>setF({...f,badge:e.target.value||null})}>
+                <option value="">None</option>
+                <option value="new">New In</option>
+                <option value="sale">Sale</option>
+                <option value="hot">Hot</option>
+              </select>
+            </div>
+            <div className="form-fg" style={{gridColumn:'1/-1'}}>
+              <label className="m-label">Description</label>
+              <textarea className="m-input m-textarea" value={f.desc||''} onChange={e=>setF({...f,desc:e.target.value})} placeholder="Product description…"/>
+            </div>
+          </div>
+          <div className="form-fg">
+            <label className="m-label">Colors</label>
+            <div className="color-picker-row">
+              {COLORS.map(c=><div key={c} className={`color-opt${f.colors?.includes(c)?' sel':''}`} style={{background:c}} onClick={()=>togCol(c)}/>)}
+            </div>
+          </div>
+          <div className="form-fg">
+            <label className="m-label">Sizes</label>
+            <div style={{display:'flex',flexWrap:'wrap',gap:6,marginTop:4}}>
+              {ALL_SIZES.map(s=><button key={s} type="button" onClick={()=>togSz(s)} style={{padding:'5px 12px',fontSize:11,border:`1px solid ${f.sizes?.includes(s)?'var(--gold)':'var(--border)'}`,background:f.sizes?.includes(s)?'var(--gold-dim)':'transparent',color:f.sizes?.includes(s)?'var(--gold)':'var(--text3)',cursor:'pointer',borderRadius:'var(--r)',transition:'all .2s'}}>{s}</button>)}
+            </div>
+          </div>
+        </div>}
+ 
+        {tab==='inventory'&&<div>
+          <div className="form-grid">
+            <div className="form-fg">
+              <label className="m-label">Price (USD) *</label>
+              <input className="m-input" type="number" value={f.price} onChange={e=>setF({...f,price:e.target.value})} placeholder="0.00"/>
+            </div>
+            <div className="form-fg">
+              <label className="m-label">Original Price (leave blank if full price)</label>
+              <input className="m-input" type="number" value={f.oldPrice||''} onChange={e=>setF({...f,oldPrice:e.target.value})} placeholder="0.00"/>
+            </div>
+          </div>
+          {f.price&&f.oldPrice&&parseFloat(f.oldPrice)>parseFloat(f.price)&&<div style={{background:'var(--green-dim)',border:'1px solid rgba(94,186,125,.3)',borderRadius:'var(--r)',padding:'10px 14px',marginBottom:16}}>
+            <div style={{fontSize:12,color:'var(--green)'}}>💡 Shows <strong>{Math.round((1-f.price/f.oldPrice)*100)}% off</strong> — saving ${(parseFloat(f.oldPrice)-parseFloat(f.price)).toFixed(2)}</div>
+          </div>}
+          <div className="form-fg">
+            <label className="m-label">Stock Quantity</label>
+            <div className="stock-display">{f.stock} units</div>
+            <input type="range" className="stock-slider" min="0" max="200" value={f.stock} onChange={e=>setF({...f,stock:parseInt(e.target.value)})}/>
+            <div style={{display:'flex',justifyContent:'space-between',fontSize:10,color:f.stock<5?'var(--red)':'var(--text3)',marginTop:4}}>
+              <span>0</span>
+              <span>{f.stock===0?'⚠ Out of Stock':f.stock<5?'⚠ Low Stock':'✓ In Stock'}</span>
+              <span>200</span>
+            </div>
+          </div>
+          <div className="form-fg">
+            <label className="m-label">Status</label>
+            <div style={{display:'flex',gap:8,marginTop:4}}>
+              {['active','inactive'].map(s=><button key={s} type="button" onClick={()=>setF({...f,status:s})} style={{padding:'8px 18px',fontSize:11,border:`1px solid ${f.status===s?'var(--gold)':'var(--border)'}`,background:f.status===s?'var(--gold-dim)':'transparent',color:f.status===s?'var(--gold)':'var(--text3)',cursor:'pointer',borderRadius:'var(--r)',transition:'all .2s',textTransform:'uppercase',letterSpacing:'.12em'}}>{s}</button>)}
+            </div>
+          </div>
+        </div>}
+ 
+        {tab==='media'&&<div>
+          <div className="form-fg">
+            <label className="m-label">Image URL</label>
+            <input className="m-input" value={f.img||''} onChange={e=>setF({...f,img:e.target.value})} placeholder="https://images.unsplash.com/…"/>
+          </div>
+          <div className="img-upload">
+            <div className="img-upload-icon">📸</div>
+            <div className="img-upload-text">Click to upload product images</div>
+            <div className="img-upload-hint">PNG, JPG, WebP up to 10MB · 800×1000px recommended</div>
+          </div>
+          {f.img&&<div style={{marginTop:14,position:'relative',display:'inline-block'}}>
+            <img src={f.img} alt="" style={{height:160,objectFit:'cover',borderRadius:'var(--r)',border:'1px solid var(--border)'}} onError={e=>{e.target.style.display='none';}}/>
+            <button type="button" onClick={()=>setF({...f,img:''})} style={{position:'absolute',top:6,right:6,width:26,height:26,background:'rgba(0,0,0,.8)',border:'1px solid var(--border)',borderRadius:'50%',color:'var(--text2)',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center'}}>
+              <Ic n="x" s={11}/>
+            </button>
+          </div>}
+        </div>}
+      </div>
+      <div className="modal-footer">
+        {product&&!delConf&&<button className="m-btn danger" onClick={()=>setDelConf(true)} style={{marginRight:'auto'}}><Ic n="trash" s={13}/>Delete</button>}
+        <button className="m-btn ghost" onClick={onClose}>Cancel</button>
+        <button className="m-btn primary" onClick={save}><Ic n="check" s={13}/>{product?'Save Changes':'Create Product'}</button>
+      </div>
+    </div>
+  </div>;
+}
+ 
+/* ════ PRODUCTS PAGE ════ */
+function ProductsPage(){
+  const {products,addProduct,updateProduct,toast}=useApp();
+  const [q,setQ]=useState('');
+  const [cat,setCat]=useState('All');
+  const [sk,setSk]=useState('name');
+  const [sd,setSd]=useState(1);
+  const [modal,setModal]=useState(null);
+  const [sel,setSel]=useState(new Set());
+  const [pg,setPg]=useState(1);
+  const PER=8;
+ 
+  const filtered=useMemo(()=>{
+    let r=products.filter(p=>{
+      const m=(p.name+p.cat).toLowerCase().includes(q.toLowerCase());
+      const c=cat==='All'||p.cat===cat;
+      return m&&c;
+    });
+    r.sort((a,b)=>{
+      const av=a[sk],bv=b[sk];
+      return typeof av==='string'?av.localeCompare(bv)*sd:(av-bv)*sd;
+    });
+    return r;
+  },[products,q,cat,sk,sd]);
+ 
+  const paged=filtered.slice((pg-1)*PER,pg*PER);
+  const pages=Math.ceil(filtered.length/PER);
+  const sort=k=>{if(sk===k)setSd(d=>-d);else{setSk(k);setSd(1);}};
+  const togSel=id=>setSel(s=>{const n=new Set(s);n.has(id)?n.delete(id):n.add(id);return n;});
+  const allSel=paged.length>0&&paged.every(p=>sel.has(p.id));
+  const togAll=()=>setSel(allSel?new Set():new Set(paged.map(p=>p.id)));
+  const stockSt=s=>s===0?['Out of Stock','low']:s<5?['Low Stock','low']:['In Stock','active'];
+  const SI=({k})=>sk===k?(sd>0?<Ic n="chevu" s={11}/>:<Ic n="chevd" s={11}/>):null;
+ 
+  return <div className="page-wrap">
+    <div className="sec-head">
+      <div><div className="sec-title">Products</div><div className="sec-sub">{products.length} products · {products.filter(p=>p.status==='active').length} active</div></div>
+      <div style={{display:'flex',gap:8}}>
+        <button className="t-btn outline" onClick={()=>toast('Exported to CSV','ok')}><Ic n="download" s={13}/>Export</button>
+        <button className="t-btn primary" onClick={()=>setModal('add')}><Ic n="plus" s={13}/>Add Product</button>
+      </div>
+    </div>
+ 
+    <div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:12,marginBottom:20}}>
+      {[['All',products.length,'var(--text)'],['Active',products.filter(p=>p.status==='active').length,'var(--green)'],
+        ['Out of Stock',products.filter(p=>p.stock===0).length,'var(--red)'],['On Sale',products.filter(p=>p.badge==='sale').length,'var(--orange)']
+      ].map(([l,v,c],i)=><div key={i} style={{background:'var(--bg2)',border:'1px solid var(--border)',borderRadius:'var(--r)',padding:'14px 18px',animation:`fadeUp .4s var(--ease) ${i*.07}s both`}}>
+        <div style={{fontFamily:'var(--f-mono)',fontSize:22,fontWeight:500,color:c,lineHeight:1}}>{v}</div>
+        <div style={{fontSize:10,color:'var(--text3)',letterSpacing:'.12em',textTransform:'uppercase',marginTop:5}}>{l}</div>
+      </div>)}
+    </div>
+ 
+    <div className="table-card">
+      <div className="tbl-toolbar">
+        <div className="tbl-title">All Products</div>
+        <div className="tbl-actions">
+          {sel.size>0&&<button className="t-btn danger" onClick={()=>{setSel(new Set());toast(`${sel.size} items deselected`,'warn')}}><Ic n="trash" s={13}/>Delete ({sel.size})</button>}
+          <div className="t-search"><Ic n="search" s={13}/><input placeholder="Search…" value={q} onChange={e=>{setQ(e.target.value);setPg(1);}}/></div>
+          {/* FIX: using correct class name sort-sel which is now defined in CSS */}
+          <select className="sort-sel" value={cat} onChange={e=>{setCat(e.target.value);setPg(1);}}>
+            <option value="All">All Categories</option>
+            {['Outerwear','Dresses','Knitwear','Bottoms','Bags','Shoes','Accessories','Jewelry'].map(c=><option key={c}>{c}</option>)}
+          </select>
+        </div>
+      </div>
+      <div style={{overflowX:'auto'}}>
+        <table>
+          <thead>
+            <tr>
+              <th style={{width:36}}><input type="checkbox" className="chk" checked={allSel} onChange={togAll}/></th>
+              <th onClick={()=>sort('name')}>Product {sk==='name'&&<SI k="name"/>}</th>
+              <th onClick={()=>sort('cat')}>Category {sk==='cat'&&<SI k="cat"/>}</th>
+              <th onClick={()=>sort('price')}>Price {sk==='price'&&<SI k="price"/>}</th>
+              <th onClick={()=>sort('stock')}>Stock {sk==='stock'&&<SI k="stock"/>}</th>
+              <th onClick={()=>sort('sales')}>Sales {sk==='sales'&&<SI k="sales"/>}</th>
+              <th onClick={()=>sort('status')}>Status {sk==='status'&&<SI k="status"/>}</th>
+              <th>Rating</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {paged.map((p,i)=>{
+              const [sl,sc]=stockSt(p.stock);
+              return <tr key={p.id}>
+                <td><input type="checkbox" className="chk" checked={sel.has(p.id)} onChange={()=>togSel(p.id)}/></td>
+                <td>
+                  <div style={{display:'flex',alignItems:'center',gap:10}}>
+                    <img className="td-img" src={p.img} alt="" onError={e=>{e.target.style.background='var(--bg4)';e.target.style.opacity='.3';}}/>
+                    <div>
+                      <div className="td-name">{p.name}</div>
+                      <div className="td-sub">{p.badge&&<span className={`td-badge ${p.badge}`} style={{marginRight:5}}>{p.badge}</span>}ID:{p.id}</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span style={{fontSize:11,color:'var(--text3)'}}>{p.cat}</span></td>
+                <td>
+                  <div className="td-price">${p.price}</div>
+                  {p.oldPrice&&<div style={{fontSize:10,color:'var(--text3)',textDecoration:'line-through'}}>${p.oldPrice}</div>}
+                </td>
+                <td>
+                  <span className={`td-badge ${sc}`}>{sl}</span>
+                  <div style={{fontFamily:'var(--f-mono)',fontSize:10,color:'var(--text3)',marginTop:3}}>{p.stock} units</div>
+                </td>
+                <td>
+                  <div style={{fontFamily:'var(--f-mono)',fontSize:12}}>{p.sales}</div>
+                  <div style={{fontSize:10,color:'var(--text3)'}}>${p.revenue.toLocaleString()}</div>
+                </td>
+                <td><span className={`td-badge ${p.status}`}>{p.status}</span></td>
+                <td>
+                  <div style={{display:'flex',alignItems:'center',gap:4}}>
+                    <span style={{color:'var(--gold)',fontSize:11}}>★</span>
+                    <span style={{fontFamily:'var(--f-mono)',fontSize:11}}>{p.rating}</span>
+                    <span style={{fontSize:10,color:'var(--text3)'}}>({p.reviews})</span>
+                  </div>
+                </td>
+                <td>
+                  <div className="td-actions">
+                    <button className="td-act" title="Edit" onClick={()=>setModal(p)}><Ic n="edit" s={13}/></button>
+                    <button className="td-act" title="View"><Ic n="eye" s={13}/></button>
+                    <button className="td-act" title="Duplicate" onClick={()=>addProduct({...p,name:p.name+' (Copy)'})}><Ic n="copy" s={13}/></button>
+                  </div>
+                </td>
+              </tr>;
+            })}
+          </tbody>
+        </table>
+      </div>
+      <div className="tbl-footer">
+        <div className="pag-info">Showing {Math.min((pg-1)*PER+1,filtered.length)}–{Math.min(pg*PER,filtered.length)} of {filtered.length}</div>
+        <div className="pag-btns">
+          <button className="pag-btn" onClick={()=>setPg(p=>Math.max(1,p-1))} disabled={pg===1}>‹</button>
+          {Array.from({length:pages},(_,i)=><button key={i} className={`pag-btn${pg===i+1?' cur':''}`} onClick={()=>setPg(i+1)}>{i+1}</button>)}
+          <button className="pag-btn" onClick={()=>setPg(p=>Math.min(pages,p+1))} disabled={pg===pages}>›</button>
+        </div>
+      </div>
+    </div>
+ 
+    {modal&&<ProductModal
+      product={modal==='add'?null:modal}
+      onClose={()=>setModal(null)}
+      onSave={data=>modal==='add'?addProduct(data):updateProduct(modal.id,data)}
+    />}
+  </div>;
+}
+ 
+/* ════ ORDERS PAGE ════ */
+function OrdersPage(){
+  const {orders,updateOrderStatus,toast}=useApp();
+  const [q,setQ]=useState('');
+  const [sf,setSf]=useState('all');
+  const [view,setView]=useState(null);
+  const SC={delivered:'var(--green)',processing:'var(--blue)',shipped:'var(--purple)',pending:'var(--orange)',cancelled:'var(--red)'};
+  const filtered=orders.filter(o=>{
+    const m=(o.id+o.customer+o.email).toLowerCase().includes(q.toLowerCase());
+    return m&&(sf==='all'||o.status===sf);
+  });
+  return <div className="page-wrap">
+    <div className="sec-head">
+      <div><div className="sec-title">Orders</div><div className="sec-sub">{orders.length} orders · ${orders.reduce((s,o)=>s+o.total,0).toLocaleString()} total revenue</div></div>
+      <button className="t-btn outline" onClick={()=>toast('Orders exported','ok')}><Ic n="download" s={13}/>Export</button>
+    </div>
+ 
+    <div style={{display:'grid',gridTemplateColumns:'repeat(5,1fr)',gap:12,marginBottom:20}}>
+      {[['pending','⏳'],['processing','⚙️'],['shipped','🚚'],['delivered','✅'],['cancelled','❌']].map(([s,ic])=>(
+        <div key={s} style={{background:'var(--bg2)',border:`1px solid ${sf===s?SC[s]:'var(--border)'}`,borderRadius:'var(--r)',padding:'14px 16px',cursor:'pointer',transition:'all .2s'}} onClick={()=>setSf(sf===s?'all':s)}>
+          <div style={{fontSize:20,marginBottom:6}}>{ic}</div>
+          <div style={{fontFamily:'var(--f-mono)',fontSize:22,fontWeight:500,color:SC[s],lineHeight:1}}>{orders.filter(o=>o.status===s).length}</div>
+          <div style={{fontSize:9,color:'var(--text3)',letterSpacing:'.15em',textTransform:'uppercase',marginTop:4}}>{s}</div>
+        </div>
+      ))}
+    </div>
+ 
+    <div className="table-card">
+      <div className="tbl-toolbar">
+        <div className="tbl-title">Order List</div>
+        <div className="tbl-actions">
+          <div className="t-search"><Ic n="search" s={13}/><input placeholder="Search orders…" value={q} onChange={e=>setQ(e.target.value)}/></div>
+          <select className="sort-sel" value={sf} onChange={e=>setSf(e.target.value)}>
+            <option value="all">All Status</option>
+            {['pending','processing','shipped','delivered','cancelled'].map(s=><option key={s}>{s}</option>)}
+          </select>
+        </div>
+      </div>
+      <div style={{overflowX:'auto'}}>
+        <table>
+          <thead>
+            <tr><th>Order ID</th><th>Customer</th><th>Product</th><th>Items</th><th>Total</th><th>Date</th><th>Status</th><th>Actions</th></tr>
+          </thead>
+          <tbody>
+            {filtered.map(o=><tr key={o.id}>
+              <td><span style={{fontFamily:'var(--f-mono)',fontSize:12,color:'var(--gold)'}}>{o.id}</span></td>
+              <td><div className="td-name">{o.customer}</div><div className="td-sub">{o.email}</div></td>
+              <td><div style={{fontSize:12,color:'var(--text2)',maxWidth:140,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{o.product}</div></td>
+              <td><span style={{fontFamily:'var(--f-mono)',fontSize:12}}>{o.items}</span></td>
+              <td><span className="td-price">${o.total}</span></td>
+              <td><span style={{fontFamily:'var(--f-mono)',fontSize:11,color:'var(--text3)'}}>{o.date}</span></td>
+              <td>
+                <select value={o.status} onChange={e=>updateOrderStatus(o.id,e.target.value)}
+                  style={{background:'transparent',border:`1px solid ${SC[o.status]}30`,color:SC[o.status],fontSize:10,letterSpacing:'.1em',textTransform:'uppercase',padding:'4px 8px',cursor:'pointer',borderRadius:'var(--r)',outline:'none'}}>
+                  {['pending','processing','shipped','delivered','cancelled'].map(s=><option key={s} value={s} style={{background:'var(--bg3)',color:'var(--text)'}}>{s}</option>)}
+                </select>
+              </td>
+              <td>
+                <div className="td-actions">
+                  <button className="td-act" onClick={()=>setView(o)}><Ic n="eye" s={13}/></button>
+                  <button className="td-act" onClick={()=>toast('Invoice downloaded','ok')}><Ic n="download" s={13}/></button>
+                </div>
+              </td>
+            </tr>)}
+          </tbody>
+        </table>
+      </div>
+      <div className="tbl-footer"><div className="pag-info">{filtered.length} orders shown</div></div>
+    </div>
+ 
+    {view&&<div className="modal-bg" onClick={e=>e.target===e.currentTarget&&setView(null)}>
+      <div className="modal" style={{maxWidth:460}}>
+        <div className="modal-hdr">
+          <div><div className="modal-title">Order {view.id}</div><div style={{fontSize:11,color:'var(--text3)',marginTop:3}}>{view.date}</div></div>
+          <button className="modal-close" onClick={()=>setView(null)}><Ic n="x" s={14}/></button>
+        </div>
+        <div className="modal-body">
+          {[['Customer',view.customer,''],['Email',view.email,''],['Product',view.product,''],['Items',view.items,'var(--f-mono)'],['Total','$'+view.total,'var(--gold)'],['Status',view.status,SC[view.status]]].map(([l,v,c])=>(
+            <div key={l} style={{display:'flex',justifyContent:'space-between',padding:'10px 0',borderBottom:'1px solid var(--border)'}}>
+              <span style={{fontSize:10,color:'var(--text3)',letterSpacing:'.15em',textTransform:'uppercase'}}>{l}</span>
+              <span style={{fontSize:13,fontWeight:500,color:c||'var(--text)'}}>{v}</span>
+            </div>
+          ))}
+        </div>
+        <div className="modal-footer">
+          <button className="m-btn ghost" onClick={()=>setView(null)}>Close</button>
+          <button className="m-btn primary" onClick={()=>toast('Invoice downloaded','ok')}><Ic n="download" s={13}/>Invoice</button>
+        </div>
+      </div>
+    </div>}
+  </div>;
+}
+ 
+/* ════ ANALYTICS PAGE ════ */
+function AnalyticsPage(){
+  const {products,orders}=useApp();
+  const [period,setPeriod]=useState('year');
+  const totalRev=products.reduce((s,p)=>s+p.revenue,0);
+  const totalSales=products.reduce((s,p)=>s+p.sales,0);
+  const avgRating=(products.reduce((s,p)=>s+p.rating,0)/products.length).toFixed(1);
+  const catData=useMemo(()=>{
+    const m={};
+    products.forEach(p=>{if(!m[p.cat])m[p.cat]={rev:0,sales:0,count:0};m[p.cat].rev+=p.revenue;m[p.cat].sales+=p.sales;m[p.cat].count++;});
+    return Object.entries(m).map(([k,v])=>({cat:k,...v})).sort((a,b)=>b.rev-a.rev);
+  },[products]);
+  /* FIX: removed stray string literal 'i<4?Growing' — was a JSX ternary bug */
+  const perfLabel=i=>i<2?'Top Performer':i<4?'Growing':'Steady';
+  const perfClass=i=>i<2?'active':i<4?'new':'inactive';
+ 
+  return <div className="page-wrap">
+    <div className="sec-head">
+      <div><div className="sec-title">Analytics</div><div className="sec-sub">Comprehensive performance data</div></div>
+      <div className="chart-tabs">
+        {['week','month','year'].map(p=><button key={p} className={`chart-tab${period===p?' active':''}`} onClick={()=>setPeriod(p)}>{p}</button>)}
+      </div>
+    </div>
+ 
+    <div className="stats-grid" style={{marginBottom:20}}>
+      {[['💰','Revenue','$'+totalRev.toLocaleString(),'+18.4','var(--gold)'],
+        ['📈','Units Sold',totalSales+' units','+12.1','var(--blue)'],
+        ['🔄','Conversion','3.8%','+0.4','var(--green)'],
+        ['⭐','Avg Rating',avgRating+'/5','+0.2','var(--orange)']
+      ].map(([ic,l,v,c,col],i)=>(
+        <div key={i} className="stat-card afu" style={{animationDelay:`${i*.07}s`}}>
+          <div className="stat-top">
+            <div className="stat-icon" style={{background:`${col}20`,fontSize:18}}>{ic}</div>
+            <span className={`stat-badge ${c.startsWith('+')?'up':'down'}`}>{c.startsWith('+')?<Ic n="arru" s={10}/>:<Ic n="arrd" s={10}/>}{c}</span>
+          </div>
+          <div className="stat-value" style={{color:col}}>{v}</div>
+          <div className="stat-label">{l}</div>
+        </div>
+      ))}
+    </div>
+ 
+    <div className="charts-grid" style={{marginBottom:20}}>
+      <div className="chart-card afu d2">
+        <div className="chart-header"><div><div className="chart-title">Sales Trend</div><div className="chart-sub">Revenue over {period}</div></div></div>
+        <LineChart data={SALES_DATA} period={period}/>
+      </div>
+      <div className="chart-card afu d3">
+        <div className="chart-header"><div><div className="chart-title">Category Revenue</div></div></div>
+        <DonutChart products={products}/>
+      </div>
+    </div>
+ 
+    <div className="table-card afu d4">
+      <div className="tbl-toolbar"><div className="tbl-title">Category Performance</div></div>
+      <table>
+        <thead>
+          <tr><th>Category</th><th>Products</th><th>Units Sold</th><th>Revenue</th><th>Share</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          {catData.map((c,i)=>{
+            const share=Math.round((c.rev/totalRev)*100);
+            return <tr key={c.cat}>
+              <td><div className="td-name">{c.cat}</div></td>
+              <td><span style={{fontFamily:'var(--f-mono)',fontSize:12}}>{c.count}</span></td>
+              <td><span style={{fontFamily:'var(--f-mono)',fontSize:12}}>{c.sales}</span></td>
+              <td><span className="td-price">${c.rev.toLocaleString()}</span></td>
+              <td>
+                <div style={{display:'flex',alignItems:'center',gap:8}}>
+                  <div style={{flex:1,height:6,background:'var(--bg4)',borderRadius:99,overflow:'hidden'}}>
+                    <div style={{height:'100%',width:`${share}%`,background:'var(--gold)',borderRadius:99,transition:'width 1s var(--ease)'}}/>
+                  </div>
+                  <span style={{fontFamily:'var(--f-mono)',fontSize:11,color:'var(--gold)',width:30,textAlign:'right'}}>{share}%</span>
+                </div>
+              </td>
+              {/* FIX: was `'i<4?Growing'` stray string — now uses function call */}
+              <td><span className={`td-badge ${perfClass(i)}`}>{perfLabel(i)}</span></td>
+            </tr>;
+          })}
+        </tbody>
+      </table>
+    </div>
+ 
+    <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:16,marginTop:0}}>
+      <div className="chart-card afu d5">
+        <div className="chart-header"><div className="chart-title">Top by Revenue</div></div>
+        {[...products].sort((a,b)=>b.revenue-a.revenue).slice(0,5).map((p,i)=>(
+          <div key={p.id} style={{display:'flex',alignItems:'center',gap:10,padding:'9px 0',borderBottom:'1px solid var(--border)'}}>
+            <span style={{fontFamily:'var(--f-mono)',fontSize:11,color:'var(--text3)',width:18}}>#{i+1}</span>
+            <img src={p.img} alt="" style={{width:36,height:46,objectFit:'cover',background:'var(--bg3)',flexShrink:0}}/>
+            <div style={{flex:1,minWidth:0}}>
+              <div style={{fontSize:12,fontWeight:500,color:'var(--text)',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{p.name}</div>
+              <div style={{fontSize:10,color:'var(--text3)'}}>{p.sales} sales</div>
+            </div>
+            <span style={{fontFamily:'var(--f-mono)',fontSize:12,color:'var(--gold)',fontWeight:500,flexShrink:0}}>${p.revenue.toLocaleString()}</span>
+          </div>
+        ))}
+      </div>
+      <div className="chart-card afu d6">
+        <div className="chart-header"><div className="chart-title">Monthly Volume</div></div>
+        <div style={{display:'flex',alignItems:'flex-end',gap:6,height:180,paddingTop:16}}>
+          {SALES_DATA.year.map((d,i)=>(
+            <div key={i} style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',gap:4}}>
+              <div style={{width:'100%',background:'linear-gradient(to top,var(--gold),var(--gold2))',borderRadius:'2px 2px 0 0',height:`${(d.ord/623)*150}px`,opacity:.6+i*.03,transition:`height 1s ${i*.05}s var(--ease)`,cursor:'pointer'}} title={`${d.d}: ${d.ord}`}/>
+              <div style={{fontSize:8,color:'var(--text3)',letterSpacing:'.06em'}}>{d.d}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>;
+}
+ 
+/* ════ CUSTOMERS PAGE ════ */
+function CustomersPage(){
+  const {toast}=useApp();
+  const CUST=[
+    {id:1,name:"Camille Dupont",email:"c.dupont@email.com",orders:8,spent:3420,joined:"2024-03-12",tier:"vip",av:"CD"},
+    {id:2,name:"Isabelle Renard",email:"i.renard@email.com",orders:5,spent:1890,joined:"2024-05-20",tier:"active",av:"IR"},
+    {id:3,name:"Sophie Martin",email:"s.martin@email.com",orders:3,spent:870,joined:"2024-08-14",tier:"active",av:"SM"},
+    {id:4,name:"Marie Leblanc",email:"m.leblanc@email.com",orders:12,spent:5240,joined:"2023-11-08",tier:"vip",av:"ML"},
+    {id:5,name:"Clara Fontaine",email:"c.fontaine@email.com",orders:1,spent:245,joined:"2024-12-01",tier:"new",av:"CF"},
+    {id:6,name:"Emma Rousseau",email:"e.rousseau@email.com",orders:6,spent:2100,joined:"2024-04-17",tier:"active",av:"ER"},
+    {id:7,name:"Léa Bernard",email:"l.bernard@email.com",orders:2,spent:565,joined:"2024-10-29",tier:"active",av:"LB"},
+    {id:8,name:"Alice Moreau",email:"a.moreau@email.com",orders:9,spent:3890,joined:"2024-01-05",tier:"vip",av:"AM"},
+  ];
+  const [q,setQ]=useState('');
+  const TC={vip:'var(--gold)',active:'var(--green)',new:'var(--blue)'};
+  const filtered=CUST.filter(c=>(c.name+c.email).toLowerCase().includes(q.toLowerCase()));
+ 
+  return <div className="page-wrap">
+    <div className="sec-head">
+      <div><div className="sec-title">Customers</div><div className="sec-sub">{CUST.length} registered customers</div></div>
+      <button className="t-btn outline" onClick={()=>toast('Customer report exported','ok')}><Ic n="download" s={13}/>Export</button>
+    </div>
+ 
+    <div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:12,marginBottom:20}}>
+      {[['Total',CUST.length,'👥','var(--blue)'],['VIP',CUST.filter(c=>c.tier==='vip').length,'⭐','var(--gold)'],
+        ['Active',CUST.filter(c=>c.tier==='active').length,'✅','var(--green)'],['New',CUST.filter(c=>c.tier==='new').length,'🆕','var(--purple)']
+      ].map(([l,v,ic,c],i)=><div key={i} style={{background:'var(--bg2)',border:'1px solid var(--border)',borderRadius:'var(--r)',padding:'16px',animation:`fadeUp .4s var(--ease) ${i*.07}s both`}}>
+        <div style={{fontSize:22,marginBottom:8}}>{ic}</div>
+        <div style={{fontFamily:'var(--f-mono)',fontSize:24,fontWeight:500,color:c,lineHeight:1}}>{v}</div>
+        <div style={{fontSize:10,color:'var(--text3)',letterSpacing:'.12em',textTransform:'uppercase',marginTop:5}}>{l} Customers</div>
+      </div>)}
+    </div>
+ 
+    <div className="table-card">
+      <div className="tbl-toolbar">
+        <div className="tbl-title">Customer List</div>
+        <div className="t-search"><Ic n="search" s={13}/><input placeholder="Search customers…" value={q} onChange={e=>setQ(e.target.value)}/></div>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Customer</th><th>Email</th><th>Orders</th><th>Total Spent</th><th>Joined</th><th>Tier</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          {filtered.map(c=><tr key={c.id}>
+            <td>
+              <div style={{display:'flex',alignItems:'center',gap:10}}>
+                <div style={{width:34,height:34,borderRadius:'50%',background:`linear-gradient(135deg,${TC[c.tier]},${TC[c.tier]}88)`,display:'flex',alignItems:'center',justifyContent:'center',fontSize:11,fontWeight:700,color:'var(--bg)',flexShrink:0,fontFamily:'var(--f-display)'}}>{c.av}</div>
+                <div className="td-name">{c.name}</div>
+              </div>
+            </td>
+            <td><div className="td-sub">{c.email}</div></td>
+            <td><span style={{fontFamily:'var(--f-mono)',fontSize:12}}>{c.orders}</span></td>
+            <td><span className="td-price">${c.spent.toLocaleString()}</span></td>
+            <td><span style={{fontFamily:'var(--f-mono)',fontSize:11,color:'var(--text3)'}}>{c.joined}</span></td>
+            <td><span className="td-badge" style={{background:`${TC[c.tier]}15`,color:TC[c.tier],border:`1px solid ${TC[c.tier]}30`}}>{c.tier.toUpperCase()}</span></td>
+            <td>
+              <div className="td-actions">
+                <button className="td-act" onClick={()=>toast(`Viewing ${c.name}`,'ok')}><Ic n="eye" s={13}/></button>
+                <button className="td-act" onClick={()=>toast(`Email sent to ${c.email}`,'ok')}><Ic n="download" s={13}/></button>
+              </div>
+            </td>
+          </tr>)}
+        </tbody>
+      </table>
+    </div>
+  </div>;
+}
+ 
+/* ════ SETTINGS PAGE ════ */
+function SettingsPage(){
+  const {toast}=useApp();
+  const [stab,setStab]=useState('general');
+  const [s,setS]=useState({storeName:'NOIR Luxury Fashion',email:'admin@noir.com',currency:'USD',timezone:'Europe/Paris',lowStockAlert:5,emailNotif:true,smsNotif:false,autoBackup:true,maintenance:false,taxRate:20,freeShip:150});
+ 
+  const Tog=({val,onChange})=><div onClick={()=>onChange(!val)} style={{width:42,height:22,borderRadius:99,background:val?'var(--gold)':'var(--bg4)',cursor:'pointer',position:'relative',transition:'background .3s',flexShrink:0,border:'1px solid var(--border2)'}}>
+    <div style={{width:16,height:16,borderRadius:'50%',background:val?'var(--bg)':'var(--text3)',position:'absolute',top:2,left:val?22:2,transition:'left .25s',boxShadow:'0 1px 3px rgba(0,0,0,.4)'}}/>
+  </div>;
+ 
+  return <div className="page-wrap">
+    <div className="sec-head">
+      <div><div className="sec-title">Settings</div><div className="sec-sub">Manage store configuration</div></div>
+      <button className="t-btn primary" onClick={()=>toast('Settings saved','ok')}><Ic n="check" s={13}/>Save Changes</button>
+    </div>
+    <div style={{display:'grid',gridTemplateColumns:'200px 1fr',gap:20,alignItems:'start'}}>
+      <div style={{background:'var(--bg2)',border:'1px solid var(--border)',borderRadius:'var(--r2)',padding:12,position:'sticky',top:'calc(var(--header-h) + 16px)'}}>
+        {[['general','🏪 General'],['notifications','🔔 Notifications'],['shipping','🚚 Shipping & Tax'],['security','🔒 Security'],['appearance','🎨 Appearance']].map(([k,l])=>(
+          <div key={k} className={`nav-item${stab===k?' active':''}`} onClick={()=>setStab(k)} style={{marginBottom:2,borderRadius:'var(--r)'}}>
+            <span style={{fontSize:13}}>{l}</span>
+          </div>
+        ))}
+      </div>
+      <div style={{display:'flex',flexDirection:'column',gap:16}}>
+        {stab==='general'&&<>
+          <div className="chart-card">
+            <div className="chart-title" style={{marginBottom:20}}>Store Information</div>
+            <div className="form-grid">
+              {[['Store Name','storeName','text'],['Admin Email','email','email'],['Currency','currency','text'],['Timezone','timezone','text']].map(([l,k,t])=>(
+                <div key={k} className="form-fg">
+                  <label className="m-label">{l}</label>
+                  <input className="m-input" type={t} value={s[k]} onChange={e=>setS({...s,[k]:e.target.value})}/>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="chart-card">
+            <div className="chart-title" style={{marginBottom:18}}>Low Stock Alert Threshold</div>
+            <div className="stock-display">{s.lowStockAlert} units</div>
+            <input type="range" className="stock-slider" min="1" max="20" value={s.lowStockAlert} onChange={e=>setS({...s,lowStockAlert:parseInt(e.target.value)})}/>
+          </div>
+        </>}
+        {stab==='notifications'&&<div className="chart-card">
+          <div className="chart-title" style={{marginBottom:20}}>Notification Preferences</div>
+          {[['Email Notifications','Receive order updates via email','emailNotif'],
+            ['SMS Notifications','Receive urgent alerts via SMS','smsNotif'],
+            ['Auto Backup','Automatically backup data daily','autoBackup'],
+            ['Maintenance Mode','Put store in maintenance mode','maintenance'],
+          ].map(([l,d,k])=>(
+            <div key={k} style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'14px 0',borderBottom:'1px solid var(--border)'}}>
+              <div><div style={{fontSize:13,fontWeight:500,color:'var(--text)',marginBottom:3}}>{l}</div><div style={{fontSize:12,color:'var(--text3)'}}>{d}</div></div>
+              <Tog val={s[k]} onChange={v=>setS({...s,[k]:v})}/>
+            </div>
+          ))}
+        </div>}
+        {stab==='shipping'&&<div className="chart-card">
+          <div className="chart-title" style={{marginBottom:20}}>Shipping & Tax</div>
+          <div className="form-grid">
+            <div className="form-fg">
+              <label className="m-label">Free Shipping Threshold ($)</label>
+              <input className="m-input" type="number" value={s.freeShip} onChange={e=>setS({...s,freeShip:e.target.value})}/>
+            </div>
+            <div className="form-fg">
+              <label className="m-label">Tax Rate (%)</label>
+              <input className="m-input" type="number" value={s.taxRate} onChange={e=>setS({...s,taxRate:e.target.value})}/>
+            </div>
+          </div>
+          <div style={{background:'var(--blue-dim)',border:'1px solid rgba(91,141,238,.2)',borderRadius:'var(--r)',padding:'11px 14px',marginTop:4}}>
+            <div style={{fontSize:12,color:'var(--blue)'}}>💡 Orders over <strong>${s.freeShip}</strong> get free shipping. Tax rate: <strong>{s.taxRate}%</strong></div>
+          </div>
+        </div>}
+        {stab==='security'&&<div className="chart-card">
+          <div className="chart-title" style={{marginBottom:20}}>Change Password</div>
+          {['Current Password','New Password','Confirm New Password'].map(l=>(
+            <div key={l} className="form-fg"><label className="m-label">{l}</label><input className="m-input" type="password" placeholder="••••••••"/></div>
+          ))}
+          <button className="m-btn primary" onClick={()=>toast('Password updated','ok')}><Ic n="lock" s={13}/>Update Password</button>
+        </div>}
+        {stab==='appearance'&&<div className="chart-card">
+          <div className="chart-title" style={{marginBottom:20}}>Store Appearance</div>
+          <div className="form-fg"><label className="m-label">Store Logo URL</label><input className="m-input" placeholder="https://…"/></div>
+          <div className="form-fg"><label className="m-label">Theme Accent Color</label>
+            <div className="color-picker-row">
+              {['#c9a96e','#5b8dee','#5eba7d','#e05555','#9b72cf','#f0944d'].map(c=>(
+                <div key={c} className="color-opt" style={{background:c,width:34,height:34}} onClick={()=>toast(`Theme → ${c}`,'ok')}/>
+              ))}
+            </div>
+          </div>
+        </div>}
+      </div>
+    </div>
+  </div>;
+}
+ 
+/* ════ TOASTS ════ */
+function Toasts(){
+  const {toasts}=useApp();
+  return <div className="toast-wrap">
+    {toasts.map(t=><div key={t.id} className={`toast ${t.type}`}>
+      <span className="t-ic">{t.type==='ok'?<Ic n="check" s={14}/>:t.type==='err'?<Ic n="x" s={14}/>:'⚠'}</span>
+      <span style={{flex:1,fontWeight:300,letterSpacing:'.02em'}}>{t.msg}</span>
+    </div>)}
+  </div>;
+}
+ 
+/* ════ APP ROOT ════ */
+function App(){return <Provider><Shell/></Provider>;}
+ 
+function Shell(){
+  const {authed,page,collapsed,mobileOpen,setMobileOpen}=useApp();
+  if(!authed)return <><Login/><Toasts/></>;
+  return <>
+    <div className={`app-shell${collapsed?' collapsed':''}`}>
+      <Sidebar/>
+      <Header/>
+      <main className="main">
+        {page==='dashboard'&&<Dashboard/>}
+        {page==='products'&&<ProductsPage/>}
+        {page==='orders'&&<OrdersPage/>}
+        {page==='analytics'&&<AnalyticsPage/>}
+        {page==='customers'&&<CustomersPage/>}
+        {page==='settings'&&<SettingsPage/>}
+      </main>
+    </div>
+    {mobileOpen&&<div className="sb-overlay" onClick={()=>setMobileOpen(false)}/>}
+    <Toasts/>
+  </>;
+}
+ 
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
